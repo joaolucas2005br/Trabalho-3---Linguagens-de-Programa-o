@@ -32,3 +32,9 @@ Para remover os arquivos de compilação:
 ```bash
 make clean
 ```
+
+## Interface web
+
+Uma versão visual do jogo foi adicionada em `index.html`.
+
+Para jogar na interface web, abra o arquivo `index.html` no navegador.

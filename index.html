@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedra · Papel · Tesoura · Fogo · Água</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg2: #f5f5f3;
+      --bg3: #ececea;
+      --text: #1a1a18;
+      --text2: #5f5e5a;
+      --text3: #888780;
+      --border: rgba(0,0,0,0.12);
+      --border2: rgba(0,0,0,0.22);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --green-bg: #E1F5EE;
+      --green-text: #0F6E56;
+      --red-bg: #FCEBEB;
+      --red-text: #A32D2D;
+      --blue-bg: #E6F1FB;
+      --blue-text: #185FA5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --bg2: #242422;
+        --bg3: #2e2e2c;
+        --text: #f0efeb;
+        --text2: #b4b2a9;
+        --text3: #888780;
+        --border: rgba(255,255,255,0.10);
+        --border2: rgba(255,255,255,0.18);
+        --green-bg: #085041;
+        --green-text: #9FE1CB;
+        --red-bg: #501313;
+        --red-text: #F7C1C1;
+        --blue-bg: #042C53;
+        --blue-text: #B5D4F4;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .title-area {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+    .title-area h1 {
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+    .title-area p {
+      font-size: 14px;
+      color: var(--text2);
+    }
+
+    .mode-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .mode-btn {
+      padding: 6px 14px;
+      font-size: 13px;
+      border-radius: 20px;
+      border: 0.5px solid var(--border2);
+      background: var(--bg);
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mode-btn.active {
+      background: var(--bg2);
+      color: var(--text);
+      border-color: var(--border2);
+      font-weight: 500;
+    }
+    .mode-btn:hover:not(.active) { background: var(--bg2); }
+    .badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+    .badge-normal { background: var(--green-bg); color: var(--green-text); }
+    .badge-god    { background: var(--red-bg);   color: var(--red-text);   }
+    .badge-fool   { background: var(--blue-bg);  color: var(--blue-text);  }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 1.25rem;
+    }
+    .choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 14px 4px;
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .choice-btn:hover {
+      background: var(--bg2);
+      border-color: var(--border2);
+      transform: translateY(-2px);
+    }
+    .choice-btn.selected {
+      border-color: var(--border2);
+      background: var(--bg2);
+      box-shadow: 0 0 0 2px var(--border2);
+    }
+    .choice-emoji { font-size: 26px; line-height: 1; }
+    .choice-label { font-size: 11px; color: var(--text2); }
+
+    .play-btn {
+      width: 100%;
+      padding: 11px;
+      font-size: 15px;
+      font-weight: 500;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border2);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 1.5rem;
+    }
+    .play-btn:hover:not(:disabled) { background: var(--bg2); }
+    .play-btn:active:not(:disabled) { transform: scale(0.98); }
+    .play-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.25rem;
+      padding: 1.25rem;
+      background: var(--bg2);
+      border-radius: var(--radius-xl);
+      border: 0.5px solid var(--border);
+    }
+    .fighter {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .fighter-emoji { font-size: 52px; line-height: 1; }
+    .fighter-name  { font-size: 13px; color: var(--text2); }
+    .vs-label {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text3);
+    }
+
+    .result-card {
+      text-align: center;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border);
+      background: var(--bg2);
+      margin-bottom: 1.25rem;
+    }
+    .result-text { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
+    .result-sub  { font-size: 13px; color: var(--text2); }
+    .c-win  { color: var(--green-text); }
+    .c-lose { color: var(--red-text);   }
+    .c-draw { color: var(--blue-text);  }
+
+    .scores {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 1.25rem;
+    }
+    .score-card {
+      background: var(--bg2);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+    .score-num { font-size: 24px; font-weight: 500; }
+    .score-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+    .history-area { margin-bottom: 1rem; }
+    .history-lbl {
+      font-size: 11px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg2);
+    }
+    .h-lbl { font-weight: 500; }
+
+    .divider {
+      border: none;
+      border-top: 0.5px solid var(--border);
+      margin: 1rem 0;
+    }
+
+    .rules-toggle {
+      font-size: 12px;
+      color: var(--text3);
+      cursor: pointer;
+      text-align: center;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      user-select: none;
+    }
+    .rules-box {
+      display: none;
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border);
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 2;
+    }
+    .rules-box.open { display: block; }
+
+    @media (max-width: 420px) {
+      .mode-row { flex-direction: column; align-items: center; }
+      .choice-emoji { font-size: 22px; }
+      .fighter-emoji { font-size: 40px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="title-area">
+    <h1>🪨 Pedra · 📄 Papel · ✂️ Tesoura · 🔥 Fogo · 💧 Água</h1>
+    <p>Escolha o bot e jogue contra o computador</p>
+  </div>
+
+  <div class="mode-row">
+    <button class="mode-btn active" onclick="setMode('fair')" id="btn-fair">
+      FairBot <span class="badge badge-normal">justo</span>
+    </button>
+    <button class="mode-btn" onclick="setMode('god')" id="btn-god">
+      GodBot <span class="badge badge-god">impossível</span>
+    </button>
+    <button class="mode-btn" onclick="setMode('dumb')" id="btn-dumb">
+      DumbBot <span class="badge badge-fool">fácil</span>
+    </button>
+  </div>
+
+  <div class="choices-grid">
+    <button class="choice-btn" onclick="selectMove('Pedra')"   id="c-Pedra">
+      <span class="choice-emoji">🪨</span><span class="choice-label">Pedra</span>
+    </button>
+    <button class="choice-btn" onclick="selectMove('Papel')"   id="c-Papel">
+      <span class="choice-emoji">📄</span><span class="choice-label">Papel</span>
+    </button>
+    <button class="choice-btn" onclick="selectMove('Tesoura')" id="c-Tesoura">
+      <span class="choice-emoji">✂️</span><span class="choice-label">Tesoura</span>
+    </button>
+    <button class="choice-btn" onclick="selectMove('Fogo')"    id="c-Fogo">
+      <span class="choice-emoji">🔥</span><span class="choice-label">Fogo</span>
+    </button>
+    <button class="choice-btn" onclick="selectMove('Agua')"    id="c-Agua">
+      <span class="choice-emoji">💧</span><span class="choice-label">Água</span>
+    </button>
+  </div>
+
+  <button class="play-btn" onclick="play()" id="play-btn" disabled>Jogar ▶</button>
+
+  <div class="arena" id="arena" style="display:none;">
+    <div class="fighter">
+      <div class="fighter-emoji" id="p-emoji">❓</div>
+      <div class="fighter-name">Você</div>
+    </div>
+    <div class="vs-label">VS</div>
+    <div class="fighter">
+      <div class="fighter-emoji" id="c-emoji">❓</div>
+      <div class="fighter-name" id="bot-name">Computador</div>
+    </div>
+  </div>
+
+  <div class="result-card" id="result-card" style="display:none;">
+    <div class="result-text" id="result-text"></div>
+    <div class="result-sub"  id="result-sub"></div>
+  </div>
+
+  <div class="scores">
+    <div class="score-card">
+      <div class="score-num c-win"  id="s-win">0</div>
+      <div class="score-lbl">Vitórias</div>
+    </div>
+    <div class="score-card">
+      <div class="score-num c-draw" id="s-draw">0</div>
+      <div class="score-lbl">Empates</div>
+    </div>
+    <div class="score-card">
+      <div class="score-num c-lose" id="s-lose">0</div>
+      <div class="score-lbl">Derrotas</div>
+    </div>
+  </div>
+
+  <div class="history-area">
+    <div class="history-lbl">Histórico de rodadas</div>
+    <div class="history-list" id="history"></div>
+  </div>
+
+  <hr class="divider" />
+
+  <div class="rules-toggle" onclick="toggleRules()">ver relações entre elementos ▾</div>
+  <div class="rules-box" id="rules-box">
+    🪨 Pedra destrói Tesoura · 🪨 Pedra captura Água<br>
+    ✂️ Tesoura corta Papel · ✂️ Tesoura captura Água<br>
+    📄 Papel captura Pedra · 📄 Papel captura Água<br>
+    🔥 Fogo destrói Pedra, Papel e Tesoura<br>
+    💧 Água apaga Fogo
+  </div>
+
+</div>
+
+<script>
+  const emojis = { Pedra:'🪨', Papel:'📄', Tesoura:'✂️', Fogo:'🔥', Agua:'💧' };
+  const options = ['Pedra','Papel','Tesoura','Fogo','Agua'];
+  const botNames = { fair: 'FairBot', god: 'GodBot', dumb: 'DumbBot' };
+
+  const wins = {
+    Pedra:   ['Tesoura','Agua'],
+    Papel:   ['Pedra','Agua'],
+    Tesoura: ['Papel','Agua'],
+    Fogo:    ['Pedra','Papel','Tesoura'],
+    Agua:    ['Fogo']
+  };
+
+  const reasonMap = {
+    'Pedra-Tesoura':   'Pedra destrói Tesoura',
+    'Pedra-Agua':      'Pedra captura Água',
+    'Papel-Pedra':     'Papel captura Pedra',
+    'Papel-Agua':      'Papel captura Água',
+    'Tesoura-Papel':   'Tesoura corta Papel',
+    'Tesoura-Agua':    'Tesoura captura Água',
+    'Fogo-Pedra':      'Fogo destrói Pedra',
+    'Fogo-Papel':      'Fogo destrói Papel',
+    'Fogo-Tesoura':    'Fogo destrói Tesoura',
+    'Agua-Fogo':       'Água apaga Fogo'
+  };
+
+  let mode = 'fair';
+  let chosen = null;
+  const score = { win:0, draw:0, lose:0 };
+  let history = [];
+
+  function setMode(m) {
+    mode = m;
+    ['fair','god','dumb'].forEach(x => document.getElementById('btn-'+x).classList.remove('active'));
+    document.getElementById('btn-'+m).classList.add('active');
+    document.getElementById('bot-name').textContent = botNames[m];
+  }
+
+  function selectMove(c) {
+    chosen = c;
+    options.forEach(o => document.getElementById('c-'+o).classList.remove('selected'));
+    document.getElementById('c-'+c).classList.add('selected');
+    document.getElementById('play-btn').disabled = false;
+  }
+
+  function getCompChoice(player) {
+    if (mode === 'dumb') {
+      const losers = options.filter(o => wins[player] && wins[player].includes(o));
+      return losers.length
+        ? losers[Math.floor(Math.random() * losers.length)]
+        : options[Math.floor(Math.random() * options.length)];
+    }
+    if (mode === 'god') {
+      const beaters = options.filter(o => wins[o] && wins[o].includes(player));
+      return beaters.length
+        ? beaters[Math.floor(Math.random() * beaters.length)]
+        : options[Math.floor(Math.random() * options.length)];
+    }
+    return options[Math.floor(Math.random() * options.length)];
+  }
+
+  function play() {
+    if (!chosen) return;
+    const comp = getCompChoice(chosen);
+
+    document.getElementById('p-emoji').textContent = emojis[chosen];
+    document.getElementById('c-emoji').textContent = emojis[comp];
+    document.getElementById('arena').style.display = 'grid';
+
+    const rt = document.getElementById('result-text');
+    const rs = document.getElementById('result-sub');
+    document.getElementById('result-card').style.display = 'block';
+
+    let outcome, label, cls, sub;
+    if (chosen === comp) {
+      outcome = 'draw';
+      label = 'Empate!';
+      cls = 'c-draw';
+      sub = 'Ambos escolheram ' + emojis[chosen] + ' ' + chosen;
+    } else if (wins[chosen] && wins[chosen].includes(comp)) {
+      outcome = 'win';
+      label = 'Você venceu!';
+      cls = 'c-win';
+      sub = reasonMap[chosen + '-' + comp] || '';
+    } else {
+      outcome = 'lose';
+      label = 'Você perdeu!';
+      cls = 'c-lose';
+      sub = reasonMap[comp + '-' + chosen] || '';
+    }
+
+    rt.textContent = label;
+    rt.className = 'result-text ' + cls;
+    rs.textContent = sub;
+
+    score[outcome]++;
+    document.getElementById('s-win').textContent  = score.win;
+    document.getElementById('s-draw').textContent = score.draw;
+    document.getElementById('s-lose').textContent = score.lose;
+
+    history.unshift({ player: chosen, comp, outcome, label });
+    if (history.length > 12) history.pop();
+    renderHistory();
+
+    chosen = null;
+    options.forEach(o => document.getElementById('c-'+o).classList.remove('selected'));
+    document.getElementById('play-btn').disabled = true;
+  }
+
+  function renderHistory() {
+    const el = document.getElementById('history');
+    el.innerHTML = history.map(h => {
+      const cls = h.outcome === 'win' ? 'c-win' : h.outcome === 'lose' ? 'c-lose' : 'c-draw';
+      return `<div class="history-item">
+        <span>${emojis[h.player]} vs ${emojis[h.comp]}</span>
+        <span class="h-lbl ${cls}">${h.label}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function toggleRules() {
+    document.getElementById('rules-box').classList.toggle('open');
+  }
+</script>
+</body>
+</html>
