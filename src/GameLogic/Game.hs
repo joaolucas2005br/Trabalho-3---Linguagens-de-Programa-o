@@ -26,6 +26,8 @@ gameLoop = do
                     invalidInput
                     gameLoop
             )
+    
+    clearScreen
                     
 startGame :: Int -> IO ()
 startGame botChoice = do
